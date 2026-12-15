@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#003399">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TOUBA KHEWAL LUMIÈRE</title>
@@ -759,6 +762,11 @@ render();
 if(!db)fini();
 try{dl=await window.claude?.use('downloads')}catch(e){}
 refresh()})();
+</script>
+   <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>

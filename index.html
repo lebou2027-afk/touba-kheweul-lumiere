@@ -132,6 +132,7 @@ input[type=color]{height:44px!important;padding:3px!important;cursor:pointer}
 header .sy{font-size:13px;padding:4px 8px;white-space:nowrap;flex:none}
 /* Impression directe (bouton Imprimer) */
 #printroot{display:none}
+@media print{html,body,body.pr,body.doc{min-height:0!important;height:auto!important}body.pr{overflow:visible!important}#printroot thead{display:table-header-group}#printroot tfoot{display:table-row-group}}
 @media print{body.pr>*:not(#printroot){display:none!important}body.pr #printroot{display:block!important;position:static;width:auto;margin:0;padding:0;background:#fff}#printroot,#printroot *{print-color-adjust:exact;-webkit-print-color-adjust:exact}#printroot .fac{margin:0 auto;zoom:1!important}#printroot table{width:100%}#printroot tr{break-inside:avoid}#printroot h2{break-after:avoid}}
 </style>
 </head>

@@ -130,6 +130,9 @@ input[type=color]{height:44px!important;padding:3px!important;cursor:pointer}
 .fac{position:relative}.fac img[data-m]{touch-action:none;cursor:grab}.fac .mv{position:absolute;height:auto;aspect-ratio:1;object-fit:contain;margin:0}.fac .mv.sel{outline:2px dashed #1148b8;outline-offset:2px}.pdfroot .sel{outline:none!important}@media print{.fac .mv.sel{outline:none}}
 .fac .cach .cc:only-child{margin-left:auto}
 header .sy{font-size:13px;padding:4px 8px;white-space:nowrap;flex:none}
+/* Impression directe (bouton Imprimer) */
+#printroot{display:none}
+@media print{body.pr>*:not(#printroot){display:none!important}body.pr #printroot{display:block!important;position:static;width:auto;margin:0;padding:0;background:#fff}#printroot,#printroot *{print-color-adjust:exact;-webkit-print-color-adjust:exact}#printroot .fac{margin:0 auto;zoom:1!important}#printroot table{width:100%}#printroot tr{break-inside:avoid}#printroot h2{break-after:avoid}}
 </style>
 </head>
 <body>
@@ -465,7 +468,7 @@ ${cach}
 <div class="duo sig"><div><h4>ÉTABLI PAR</h4></div><div><h4>${four?'LE FOURNISSEUR':'BON POUR ACCORD : LE CLIENT'}</h4></div></div>
 <div class="pied"><div>${esc(s.nom)} ${esc(s.adresse)} ${esc(s.tel)}<br><b>${esc(s.mention||'Merci de votre confiance')}</b></div><div>${titre} ${esc(d.no)}<br>${dt(d.date)}</div></div>${bande}</div>
 ${cmCtl(d,cs)}<div class="noprint row"><label>Cachet de statut<select data-cach="cstat" data-id="${esc(d.id)}">${cstOpts(fac,d.cstat)}</select></label><label>Cachet de l’entreprise<select data-cach="csoc" data-id="${esc(d.id)}">${[['auto','Afficher'],['none','Masquer']].map(([v,t])=>`<option value="${v}"${(d.csoc||'auto')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
-<p class="noprint">${fac?btn('livre',d.id,d.livre===false?'Marquer livré':'Marquer non livré')+' ':''}${btn('editdoc',d.id,'Modifier')} ${!d.fait&&(d.type==='devis'||d.type==='proforma')?btn('toF',d.id,'Convertir en facture','go'):''}${!d.fait&&four?btn('recv',d.id,'Réceptionner','go'):''} ${btn('pdf','doc','Télécharger le PDF','go')} ${btn('close','','Fermer')}</p>`,true)}
+<p class="noprint">${fac?btn('livre',d.id,d.livre===false?'Marquer livré':'Marquer non livré')+' ':''}${btn('editdoc',d.id,'Modifier')} ${!d.fait&&(d.type==='devis'||d.type==='proforma')?btn('toF',d.id,'Convertir en facture','go'):''}${!d.fait&&four?btn('recv',d.id,'Réceptionner','go'):''} ${btn('print','doc','Imprimer','go')} ${btn('pdf','doc','Télécharger le PDF','go')} ${btn('close','','Fermer')}</p>`,true)}
 
 function docList(t){const L=S.docs.filter(d=>d.type===t),fa=t==='facture';return liste(['Numéro','Date',t==='commande'?'Fournisseur':'Client','Total','Reste',...(fa?['Livraison']:[]),''],S.docs.filter(d=>d.type===t).sort((a,b)=>b.no.localeCompare(a.no)).map(d=>[d.no+(d.hors?' (hors stock)':''),d.date,esc(d.party),fr(total(d)),fa?`<span class="${rest(d)>0?'bad':''}">${fr(rest(d))}</span>`:'',...(fa?[d.livre===false?'<span class="bad">Non livré</span>':'Livré']:[]),
 btn('show',d.id,'Voir')+btn('editdoc',d.id,'Modifier')+(fa?(rest(d)>0?btn('pay',d.id,'Encaisser'):'')+btn('livre',d.id,d.livre===false?'Marquer livré':'Marquer non livré')+btn('toBL',d.id,'Créer le BL'):'')+(t==='devis'||t==='proforma'?(d.fait?' Facturé ':btn('toF',d.id,'Convertir en facture')):'')+(t==='commande'?(d.fait?' Reçu ':btn('recv',d.id,'Réceptionner')):'')+btn('deldoc',d.id,'Supprimer')]),['Total ('+L.length+')','','',fr(sum(L,total)),fa?fr(sum(L,rest)):'',...(fa?['']:[]),''])}
@@ -618,7 +621,7 @@ return stats([['Ventes du jour',fr(sum(f.filter(d=>d.date===today()),total))],['
 vente:composer,hors:composer,
 stocks(){return table(['Article','En stock','Valeur d’achat','Valeur de vente',''],S.produits.map(p=>[esc(p.nom),`<span class="${num(p.stock)<=num(p.seuil)?'bad':''}">${num(p.stock)}</span>`,fr(p.stock*p.achat),fr(p.stock*p.prix),btn('adjust',p.id,'Corriger')]))},
 reappro(){return table(['Réf.','Désignation','En stock','Seuil',''],[...S.produits].sort((a,b)=>(a.stock-a.seuil)-(b.stock-b.seuil)).map(p=>[esc(p.ref),esc(p.nom),`<span class="${num(p.stock)<=num(p.seuil)?'bad':''}">${num(p.stock)}</span>`,num(p.seuil),btn('buy',p.id,'Réapprovisionner')]))+'<h2>Historique</h2>'+liste(['Date','Réf.','Désignation','Qté','Coût','Fournisseur',''],[...S.appro].sort((a,b)=>b.id.localeCompare(a.id)).map(a=>[a.date,rf(a),esc(a.nom),a.q,fr(a.q*a.achat),esc(a.four),btn('editap',a.id,'Modifier')+btn('delap',a.id,'Supprimer')]),['Total','','',sum(S.appro,a=>a.q),fr(sum(S.appro,a=>a.q*a.achat)),'',''])},
-rapports(){const sans=SANS_PERIODE.includes(rap),tete=`<div class="row noprint"><label>Type de rapport<select data-r="rap">${Object.entries(RAP).map(([k,v])=>`<option value="${k}"${k===rap?' selected':''}>${v}</option>`).join('')}</select></label></div>`+(sans?'':`<div class="row npdf"><label>Du<input type="date" data-r="from" value="${from}"></label><label>Au<input type="date" data-r="to" value="${to}"></label></div>`)+`<p>${btn('pdf','rap','Télécharger le PDF','go')}</p><h2 class="npdf">${RAP[rap]}</h2>`+(sans?`<p class="note npdf">Situation au ${dt(today())}</p>`:'');
+rapports(){const sans=SANS_PERIODE.includes(rap),tete=`<div class="row noprint"><label>Type de rapport<select data-r="rap">${Object.entries(RAP).map(([k,v])=>`<option value="${k}"${k===rap?' selected':''}>${v}</option>`).join('')}</select></label></div>`+(sans?'':`<div class="row npdf"><label>Du<input type="date" data-r="from" value="${from}"></label><label>Au<input type="date" data-r="to" value="${to}"></label></div>`)+`<p>${btn('print','rap','Imprimer','go')} ${btn('pdf','rap','Télécharger le PDF','go')}</p><h2 class="npdf">${RAP[rap]}</h2>`+(sans?`<p class="note npdf">Situation au ${dt(today())}</p>`:'');
 if(rap!=='resume')return tete+rapport();
 const In=x=>x.date>=from&&x.date<=to,f=S.docs.filter(d=>d.type==='facture'&&In(d)),ht=sum(f,d=>sum(d.lines,l=>l.q*l.p)),marge=sum(f,d=>sum(d.lines.filter(l=>l.pid),l=>l.q*(l.p-l.c))),horsV=sum(f,d=>sum(d.lines.filter(l=>!l.pid),l=>l.q*l.p)),ch=sum(S.charges.filter(In),x=>x.montant),top={};
 f.forEach(d=>d.lines.filter(l=>l.pid).forEach(l=>{top[l.n]=(top[l.n]||0)+l.q}));
@@ -647,7 +650,7 @@ document.body.classList.remove('menu');
 if(a==='lock'){if(!conf().code)return modal(`<p>Définissez d’abord un code de verrouillage dans Paramètres.</p>${btn('close','','Fermer')}`);setLock('1');return lockScreen()}
 if(a==='unlock'){if($('#pin').value!==conf().code)return $('#err').textContent='Code incorrect.';setLock('0');return close()}
 if(a==='hist'){const x=byId(page,id),four=page==='fournisseurs',ds=S.docs.filter(y=>y.party===x.nom&&(y.type==='commande')===four).sort((m,n)=>n.date.localeCompare(m.date)||n.no.localeCompare(m.no));
-return modal(`<h2>Historique de ${esc(x.nom)}</h2><p>${ds.length} document(s)${four?'':', total facturé '+fr(sum(ds.filter(y=>y.type==='facture'),total))+', reste dû '+fr(sum(ds.filter(y=>y.type==='facture'),rest))}</p>${liste(['Numéro','Date','Total',four?'État':'Reste',''],ds.map(y=>[y.no,y.date,fr(total(y)),four?(y.fait?'Reçue':'En attente'):y.type==='facture'?fr(rest(y)):'',btn('show',y.id,'Voir')]),['Total','',fr(sum(ds,total)),four?'':fr(sum(ds.filter(y=>y.type==='facture'),rest)),''])}${four?'<h2>Réapprovisionnements</h2>'+liste(['Date','Réf.','Désignation','Qté','Coût'],S.appro.filter(y=>y.four===x.nom).map(y=>[y.date,rf(y),esc(y.nom),y.q,fr(y.q*y.achat)]),['Total','','',sum(S.appro.filter(y=>y.four===x.nom),y=>y.q),fr(sum(S.appro.filter(y=>y.four===x.nom),y=>y.q*y.achat))]):''}${btn('pdf','hist','Télécharger le PDF','go')} ${btn('close','','Fermer')}`)}
+return modal(`<h2>Historique de ${esc(x.nom)}</h2><p>${ds.length} document(s)${four?'':', total facturé '+fr(sum(ds.filter(y=>y.type==='facture'),total))+', reste dû '+fr(sum(ds.filter(y=>y.type==='facture'),rest))}</p>${liste(['Numéro','Date','Total',four?'État':'Reste',''],ds.map(y=>[y.no,y.date,fr(total(y)),four?(y.fait?'Reçue':'En attente'):y.type==='facture'?fr(rest(y)):'',btn('show',y.id,'Voir')]),['Total','',fr(sum(ds,total)),four?'':fr(sum(ds.filter(y=>y.type==='facture'),rest)),''])}${four?'<h2>Réapprovisionnements</h2>'+liste(['Date','Réf.','Désignation','Qté','Coût'],S.appro.filter(y=>y.four===x.nom).map(y=>[y.date,rf(y),esc(y.nom),y.q,fr(y.q*y.achat)]),['Total','','',sum(S.appro.filter(y=>y.four===x.nom),y=>y.q),fr(sum(S.appro.filter(y=>y.four===x.nom),y=>y.q*y.achat))]):''}${btn('print','hist','Imprimer','go')} ${btn('pdf','hist','Télécharger le PDF','go')} ${btn('close','','Fermer')}`)}
 if(a==='inc')C.lines[id].q++;
 if(a==='dec'&&--C.lines[id].q<=0)C.lines.splice(id,1);
 const d=byId('docs',id),p=byId('produits',id);
@@ -695,6 +698,7 @@ else if(a==='exportj'){exporter();return}
 else if(a==='impfus'){importer(false);return}
 else if(a==='imprem'){importer(true);return}
 else if(a==='pdf'){makePdf(id);return}
+else if(a==='print'){printDoc(id);return}
 else if(a==='defaut'){const v={...conf(),id:'societe'};[...COUL,...TAILLES].forEach(x=>delete v[x[0]]);Object.keys(v).forEach(k=>{if(/^[pt]_/.test(k))delete v[k]});delete v.police;delete v.textes;save('config',v);$('#mode').textContent='Apparence d’origine rétablie.'}
 else if(a==='logo0'){const v={...conf(),id:'societe'};delete v.logo;save('config',v)}
 else if(a==='backup'){dl.save({filename:'sauvegarde-touba-khewal-'+today()+'.json',data:JSON.stringify(S,null,1)}).catch(()=>{});return}
@@ -728,20 +732,33 @@ const li=(l,i,f)=>`<input type="number" min="0" inputmode="decimal" aria-label="
 document.addEventListener('input',e=>{const t=e.target,i=t.dataset.l;if(i===undefined||!C)return;const l=C.lines[i];l[t.dataset.f]=num(t.value);$('#m'+i).innerHTML=fr(l.q*l.p);const n=total({lines:C.lines,tva:C.tva??conf().tva});$('#tot').innerHTML=fr(n);if($('#reste'))$('#reste').innerHTML=C.paye===''||num(C.paye)>=n?'Payé en totalité':'Reste : '+fr(n-num(C.paye))});
 const rf=l=>esc(l.ref||byId('produits',l.pid)?.ref||prod(l.n||l.nom||'')?.ref||'');
 function pdfLib(){return window.html2pdf?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
-async function makePdf(kind){
-const st=$('#mode'),old=st.textContent,co=conf();let src,name;
+function cloneDoc(kind){let src,name;
 if(kind==='doc'){src=$('#modal .fac');const t=src&&src.querySelector('.ref b'),n=src&&src.querySelector('.ref em');name=((t?t.textContent:'Document')+' '+(n?n.textContent.replace('N°',''):'')).trim()}
 else if(kind==='hist'){src=$('#modal .box');name=($('#modal h2')||{}).textContent||'Historique'}
 else{src=$('#view');name=RAP[rap].slice(RAP[rap].indexOf(' ')+1)+(SANS_PERIODE.includes(rap)?' au '+today():' du '+from+' au '+to)}
-if(!src)return;
-st.textContent='Création du PDF…';
-try{await pdfLib()}catch(e){st.textContent='Impossible de charger le générateur de PDF : vérifiez la connexion internet.';return}
-const box=document.createElement('div');box.className='pdfroot';box.style.cssText='width:'+(kind==='doc'?'720px':'760px')+';background:#fff;margin:0;padding:0';
+if(!src)return null;
 const c=src.cloneNode(true);c.style.zoom='1';c.style.maxHeight='none';c.style.overflow='visible';
 c.querySelectorAll('.noprint,[data-a],button,nav').forEach(x=>x.remove());
 c.querySelectorAll('input,select,textarea').forEach(x=>{const t=document.createElement('span');t.textContent=' '+x.value+' ';x.replaceWith(t)});
 if(kind==='rap'){c.querySelectorAll('h1,.npdf').forEach(x=>x.remove());c.insertAdjacentHTML('afterbegin',entete())}
 else if(kind==='hist'){const four=page==='fournisseurs',h=c.querySelector('h2'),nom=h.textContent.replace('Historique de ',''),x=S[page].find(y=>y.nom===nom)||{};h.remove();c.insertAdjacentHTML('afterbegin',entete('Historique '+(four?'fournisseur':'client'),[nom,x.tel&&'Tél : '+x.tel,x.adresse].filter(Boolean).map(esc).join('<br>')))}
+return{c,name}}
+/* Impression : même contenu que le PDF, envoyé directement à l'imprimante (ou « Enregistrer en PDF » du navigateur) */
+function printDoc(kind){const r=cloneDoc(kind);if(!r)return;
+const old=$('#printroot');if(old)old.remove();
+const root=document.createElement('div');root.id='printroot';root.className='pdfroot';
+const c=r.c;c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+root.appendChild(c);document.body.appendChild(root);
+const t0=document.title;document.title=r.name;document.body.classList.add('pr');
+const fin=()=>{window.removeEventListener('afterprint',fin);document.body.classList.remove('pr');document.title=t0;root.remove()};
+window.addEventListener('afterprint',fin);
+setTimeout(()=>{try{window.print()}catch(e){fin()}},80)}
+async function makePdf(kind){
+const st=$('#mode'),old=st.textContent,co=conf();
+const r=cloneDoc(kind);if(!r)return;const{c,name}=r;
+st.textContent='Création du PDF…';
+try{await pdfLib()}catch(e){st.textContent='Impossible de charger le générateur de PDF : vérifiez la connexion internet.';return}
+const box=document.createElement('div');box.className='pdfroot';box.style.cssText='width:'+(kind==='doc'?'720px':'760px')+';background:#fff;margin:0;padding:0';
 box.appendChild(c);
 const file=name.replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_')+'.pdf';
 try{
